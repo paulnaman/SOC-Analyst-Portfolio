@@ -1,0 +1,30 @@
+title: Suspicious PowerShell Download Cradle
+id: f81d4fae-7dec-11d0-a765-00a0c91e6bf6
+status: test
+description: Detects PowerShell executing download cradles commonly used by malware staging phases.
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+author: Naman Paul
+date: 2024/01/15
+logsource:
+    product: windows
+    service: powershell
+    definition: Requires PowerShell Script Block Logging (Event ID 4104)
+detection:
+    selection_webclient:
+        ScriptBlockText|contains:
+            - 'Net.WebClient'
+            - 'DownloadString'
+            - 'DownloadFile'
+            - 'Invoke-WebRequest'
+    selection_execution:
+        ScriptBlockText|contains:
+            - 'IEX'
+            - 'Invoke-Expression'
+    condition: selection_webclient and selection_execution
+falsepositives:
+    - Legitimate administrative scripts or software deployment tools.
+level: high
+tags:
+    - attack.execution
+    - attack.t1059.001
